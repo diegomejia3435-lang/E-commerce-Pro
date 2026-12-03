@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-cliente}"></div>
+
+<main class="container">
+    <div class="auth-wrapper">
+        <div class="card">
+            <div class="page-header" style="margin-bottom: 18px;">
+                <h1 style="font-size: 1.6rem;">Crear Cuenta</h1>
+                <p>Únete a nuestra plataforma</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <form th:action="@{/registro}" th:object="${registro}" method="post">
+                <div class="form-group">
+                    <label for="nombreUsuario">Nombre de usuario *</label>
+                    <input id="nombreUsuario" type="text" th:field="*{nombreUsuario}" class="form-control"
+                           placeholder="Tu usuario para iniciar sesión" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contrasena">Contraseña *</label>
+                    <input id="contrasena" type="password" th:field="*{contrasena}" class="form-control"
+                           placeholder="Mínimo 4 caracteres" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nombre">Nombre completo *</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" class="form-control"
+                           placeholder="Tu nombre completo" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input id="email" type="email" th:field="*{email}" class="form-control"
+                           placeholder="tu@email.com" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input id="telefono" type="text" th:field="*{telefono}" class="form-control"
+                           placeholder="+51 999 999 999">
+                </div>
+
+                <button type="submit" class="btn btn-pink btn-block">Crear Cuenta</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 16px; font-size: 0.9rem; color: #6b7280;">
+                ¿Ya tienes cuenta?
+                <a th:href="@{/login}" style="color: #ec407a; font-weight: 700;">Inicia sesión</a>
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

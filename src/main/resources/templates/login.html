@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-cliente}"></div>
+
+<main class="container">
+    <div class="auth-wrapper">
+        <div class="card">
+            <div class="page-header" style="margin-bottom: 18px;">
+                <h1 style="font-size: 1.6rem;">Iniciar Sesión</h1>
+                <p>Accede a tu cuenta de ECommerce Pro</p>
+            </div>
+
+            <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+            <div th:if="${param.error}" class="alert alert-danger">
+                Credenciales incorrectas o cuenta deshabilitada. Intenta nuevamente.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info">
+                Has cerrado sesión correctamente.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="nombreUsuario">Nombre de usuario *</label>
+                    <input id="nombreUsuario" type="text" name="nombreUsuario" class="form-control"
+                           placeholder="Ej: cliente o admin" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="contrasena">Contraseña *</label>
+                    <input id="contrasena" type="password" name="contrasena" class="form-control"
+                           placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-pink btn-block">Iniciar Sesión</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 16px; font-size: 0.9rem; color: #6b7280;">
+                ¿Aún no tienes cuenta?
+                <a th:href="@{/registro}" style="color: #ec407a; font-weight: 700;">Crear Cuenta</a>
+            </p>
+
+            <div class="demo-box">
+                <strong>Cuentas de prueba preconfiguradas:</strong><br>
+                Cliente: <code>cliente</code> / <code>cliente123</code><br>
+                Administrador: <code>admin</code> / <code>admin123</code>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

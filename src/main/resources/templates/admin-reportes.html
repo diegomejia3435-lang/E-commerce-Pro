@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Gerenciales - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+
+    <!-- Filtro de rango de fechas (CUS-10) -->
+    <form th:action="@{/admin/reportes}" method="get" class="filter-bar" style="align-items: center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <label for="inicio" style="font-weight:600; font-size:0.9rem;">Desde:</label>
+            <input id="inicio" type="date" name="inicio" th:value="${inicio}">
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <label for="fin" style="font-weight:600; font-size:0.9rem;">Hasta:</label>
+            <input id="fin" type="date" name="fin" th:value="${fin}">
+        </div>
+        <button type="submit" class="btn btn-indigo">Filtrar Período</button>
+    </form>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Ingresos en el Período</div>
+            <div class="kpi-value kpi-green"
+                 th:text="'S/ ' + ${#numbers.formatDecimal(ingresosRango, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Pedidos en el Período</div>
+            <div class="kpi-value" th:text="${#lists.size(pedidosRango)}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Ingresos Acumulados</div>
+            <div class="kpi-value"
+                 th:text="'S/ ' + ${#numbers.formatDecimal(resumen.ingresosTotales, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Productos por Reponer</div>
+            <div class="kpi-value kpi-amber" th:text="${#lists.size(alertasStock)}">0</div>
+        </div>
+    </section>
+
+    <div class="grid-2" style="margin-bottom: 22px;">
+        <!-- Productos más vendidos (ReporteDAOImpl JPQL) -->
+        <section class="card">
+            <div class="card-title">Top Productos Más Vendidos</div>
+            <div th:if="${#lists.isEmpty(topProductos)}" class="empty-state">
+                <p>No hay ventas registradas todavía.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(topProductos)}" class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Unidades</th>
+                        <th>Ingresos</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="top : ${topProductos}">
+                        <td><strong th:text="${top.nombreProducto}">Producto</strong></td>
+                        <td th:text="${top.categoria}">Cat</td>
+                        <td th:text="${top.unidadesVendidas}">0</td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(top.ingresosGenerados, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Ingresos por categoría -->
+        <section class="card">
+            <div class="card-title">Ingresos por Categoría</div>
+            <div th:if="${#maps.isEmpty(ingresosPorCategoria)}" class="empty-state">
+                <p>Sin ingresos por categoría aún.</p>
+            </div>
+            <div th:unless="${#maps.isEmpty(ingresosPorCategoria)}" class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Ingresos Generados</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="entry : ${ingresosPorCategoria}">
+                        <td><strong th:text="${entry.key}">Categoría</strong></td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(entry.value, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Pedidos del período -->
+    <section class="card">
+        <div class="card-title">Ventas del Período Seleccionado</div>
+        <div th:if="${#lists.isEmpty(pedidosRango)}" class="empty-state">
+            <p>No existen pedidos dentro del rango de fechas seleccionado.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(pedidosRango)}" class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ped : ${pedidosRango}">
+                    <td><strong th:text="'#' + ${ped.idPedido}">#1</strong></td>
+                    <td th:text="${ped.cliente.nombre}">Cliente</td>
+                    <td th:text="${ped.fechaPedido}">2026-01-01</td>
+                    <td>
+                        <span class="status-badge" th:classappend="' status-' + ${ped.estado}"
+                              th:text="${ped.estado}">CONFIRMADO</span>
+                    </td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(ped.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

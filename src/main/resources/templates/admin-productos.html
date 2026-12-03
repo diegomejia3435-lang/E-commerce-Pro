@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Productos - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <!-- Formulario Crear / Editar Producto (CUS-07) -->
+    <section class="card" style="margin-bottom: 24px;">
+        <div class="card-title">
+            <span th:text="${productoForm.idProducto != null} ? 'Editar Producto #' + ${productoForm.idProducto} : 'Registrar Nuevo Producto'">
+                Registrar Nuevo Producto
+            </span>
+            <a th:if="${productoForm.idProducto != null}" th:href="@{/admin/productos}" class="btn btn-outline btn-sm">
+                Cancelar Edición
+            </a>
+        </div>
+
+        <form th:action="@{/admin/productos/guardar}" th:object="${productoForm}" method="post">
+            <input type="hidden" th:field="*{idProducto}">
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="nombre">Nombre del Producto *</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" class="form-control"
+                           placeholder="Ej: Samsung Galaxy S25" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoría *</label>
+                    <input id="categoria" type="text" th:field="*{categoria}" class="form-control"
+                           placeholder="Celulares, Accesorios, Electrónicos..." required>
+                    <div class="field-error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio (S/) *</label>
+                    <input id="precio" type="number" step="0.01" min="0.01" th:field="*{precio}" class="form-control" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+                </div>
+
+                <div class="grid-2" style="gap: 12px;">
+                    <div class="form-group">
+                        <label for="stock">Stock Actual *</label>
+                        <input id="stock" type="number" min="0" th:field="*{stock}" class="form-control" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockMinimo">Stock Mínimo (Alerta)</label>
+                        <input id="stockMinimo" type="number" min="0" th:field="*{stockMinimo}" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="imagenUrl">URL de Imagen (http/https o base64)</label>
+                <input id="imagenUrl" type="text" th:field="*{imagenUrl}" class="form-control"
+                       placeholder="https://...">
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" rows="2" th:field="*{descripcion}" class="form-control"
+                          placeholder="Especificaciones técnicas del producto..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-indigo"
+                    th:text="${productoForm.idProducto != null} ? 'Guardar Cambios' : 'Crear Producto'">
+                Crear Producto
+            </button>
+        </form>
+    </section>
+
+    <!-- Listado de Inventario -->
+    <section class="card">
+        <div class="card-title">Gestión de Productos en Inventario</div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${productos}">
+                    <td th:text="${p.idProducto}">1</td>
+                    <td>
+                        <strong th:text="${p.nombre}">Nombre</strong><br>
+                        <small style="color:#6b7280;" th:text="${p.descripcion}">Desc</small>
+                    </td>
+                    <td th:text="${p.categoria}">Cat</td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                    <td>
+                        <span class="stock-badge"
+                              th:classappend="${p.stock == 0} ? ' stock-out' : (${p.stockBajo} ? ' stock-low' : ' stock-ok')"
+                              th:text="${p.stock} + ' (mín ' + ${p.stockMinimo} + ')'">10</span>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <a th:href="@{/admin/productos/editar/{id}(id=${p.idProducto})}"
+                               class="btn btn-blue btn-sm">Editar</a>
+                            <form th:action="@{/admin/productos/eliminar/{id}(id=${p.idProducto})}" method="post"
+                                  onsubmit="return confirm('¿Deseas eliminar este producto del catálogo?');">
+                                <button type="submit" class="btn btn-red btn-sm">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Ingresos</div>
+            <div class="kpi-value kpi-green"
+                 th:text="'S/ ' + ${#numbers.formatDecimal(resumen.ingresosTotales, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Pedidos</div>
+            <div class="kpi-value" th:text="${resumen.totalPedidos}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Clientes</div>
+            <div class="kpi-value" th:text="${resumen.totalClientes}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Productos</div>
+            <div class="kpi-value" th:text="${resumen.totalProductos}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Alertas Stock Bajo</div>
+            <div class="kpi-value kpi-amber" th:text="${resumen.productosStockBajo}">0</div>
+        </div>
+    </section>
+
+    <!-- Alertas proactivas de stock mínimo -->
+    <section class="card" style="margin-bottom: 22px;" th:if="${!#lists.isEmpty(resumen.alertasStock)}">
+        <div class="card-title">
+            <span>Alertas de Reabastecimiento (Stock Mínimo)</span>
+            <a th:href="@{/admin/productos}" class="btn btn-indigo btn-sm">Gestionar Inventario</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Stock Actual</th>
+                    <th>Stock Mínimo</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="alerta : ${resumen.alertasStock}">
+                    <td><strong th:text="${alerta.nombre}">Producto</strong></td>
+                    <td th:text="${alerta.categoria}">Categoría</td>
+                    <td>
+                        <span class="stock-badge"
+                              th:classappend="${alerta.stock == 0} ? ' stock-out' : ' stock-low'"
+                              th:text="${alerta.stock}">0</span>
+                    </td>
+                    <td th:text="${alerta.stockMinimo}">5</td>
+                    <td>
+                        <a th:href="@{/admin/productos/editar/{id}(id=${alerta.idProducto})}"
+                           class="btn btn-outline btn-sm">Reponer Stock</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Pedidos Recientes -->
+    <section class="card">
+        <div class="card-title">
+            <span>Pedidos Recientes</span>
+            <a th:href="@{/admin/pedidos}" class="btn btn-outline btn-sm">Ver Todos</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(resumen.pedidosRecientes)}" class="empty-state">
+            <p>Sin pedidos registrados aún.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(resumen.pedidosRecientes)}" class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ped : ${resumen.pedidosRecientes}">
+                    <td><strong th:text="'#' + ${ped.idPedido}">#1</strong></td>
+                    <td th:text="${ped.cliente.nombre}">Cliente</td>
+                    <td th:text="${ped.fechaPedido}">2026-01-01</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${ped.estado}"
+                              th:text="${ped.estado}">CONFIRMADO</span>
+                    </td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(ped.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                    <td>
+                        <a th:href="@{/admin/pedidos/{id}(id=${ped.idPedido})}" class="btn btn-blue btn-sm">Ver Detalle</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

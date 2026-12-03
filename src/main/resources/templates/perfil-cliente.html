@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-cliente}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Mi Cuenta</h1>
+        <p>Gestiona tu información personal, preferencias, comentarios y revisa tus pedidos</p>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <div class="account-grid">
+        <!-- Columna Izquierda: Datos personales + Preferencias -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+            <section class="card">
+                <div class="card-title">
+                    <span th:text="${perfil.cliente.nombre}">Nombre Cliente</span>
+                    <span class="status-badge status-ENTREGADO">Cliente</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" th:text="${perfil.cliente.email}">cliente@email.com</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Teléfono</span>
+                    <span class="info-value" th:text="${perfil.cliente.telefono ?: 'No registrado'}">999999999</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Fecha de registro</span>
+                    <span class="info-value" th:text="${perfil.cliente.fechaRegistro}">2026-01-01</span>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">Preferencias</div>
+                <form th:action="@{/clientes/preferencias}" th:object="${preferencias}" method="post">
+                    <div class="form-group">
+                        <label for="idioma">Idioma</label>
+                        <select id="idioma" th:field="*{idioma}" class="form-control">
+                            <option value="Español">Español</option>
+                            <option value="Inglés">Inglés</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="metodoPago">Método de pago preferido</label>
+                        <select id="metodoPago" th:field="*{metodoPago}" class="form-control">
+                            <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                            <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                            <option value="Yape / Plin">Yape / Plin</option>
+                            <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                            <option value="Pago Contraentrega">Pago Contraentrega</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notificaciones</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" th:field="*{notifEmail}"> Email
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" th:field="*{notifSms}"> SMS
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" th:field="*{notifPromociones}"> Promociones
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-green btn-block">Guardar Preferencias</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Columna Derecha: Mis Pedidos + Mis Comentarios -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+            <section class="card">
+                <div class="card-title">
+                    <span>Mis Pedidos</span>
+                    <a th:href="@{/pedidos/mis-pedidos}" class="btn btn-outline btn-sm">Ver Historial Completo</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(perfil.pedidos)}" class="empty-state">
+                    <p>No tienes pedidos aún. ¡Explora nuestro catálogo!</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(perfil.pedidos)}" class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ped : ${perfil.pedidos}">
+                            <td><strong th:text="'#' + ${ped.idPedido}">#1</strong></td>
+                            <td th:text="${ped.fechaPedido}">2026-01-01</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="' status-' + ${ped.estado}"
+                                      th:text="${ped.estado}">CONFIRMADO</span>
+                            </td>
+                            <td>
+                                <strong th:text="'S/ ' + ${#numbers.formatDecimal(ped.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</strong>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">Mis Comentarios</div>
+                <form th:action="@{/clientes/comentarios}" method="post">
+                    <div class="form-group">
+                        <textarea name="texto" rows="3" class="form-control"
+                                  placeholder="Escribe un comentario o reseña sobre nuestro servicio..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-blue btn-block">Agregar Comentario</button>
+                </form>
+
+                <div th:if="${#lists.isEmpty(perfil.comentarios)}" class="empty-state" style="padding: 20px 10px;">
+                    <p>No hay comentarios aún.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(perfil.comentarios)}" style="margin-top: 14px;">
+                    <div class="comment-item" th:each="com : ${perfil.comentarios}">
+                        <p th:text="${com.texto}">Texto del comentario</p>
+                        <div class="comment-date"
+                             th:text="${#temporals.format(com.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

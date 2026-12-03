@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-cliente}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Catálogo de Productos</h1>
+        <p>Descubre nuestra amplia selección de equipos móviles y accesorios con stock sincronizado en tiempo real</p>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <form th:action="@{/catalogo}" method="get" class="filter-bar">
+        <input type="text" name="q" th:value="${q}" placeholder="Buscar productos por nombre o descripción...">
+        <select name="categoria" onchange="this.form.submit()">
+            <option value="Todos" th:selected="${categoriaSeleccionada == 'Todos'}">Todas las categorías</option>
+            <option th:each="cat : ${categorias}"
+                    th:value="${cat}"
+                    th:text="${cat}"
+                    th:selected="${categoriaSeleccionada == cat}"></option>
+        </select>
+        <button type="submit" class="btn btn-pink">Buscar</button>
+    </form>
+
+    <div th:if="${#lists.isEmpty(productos)}" class="card empty-state">
+        <h3>No se encontraron productos</h3>
+        <p>Intenta con otro término de búsqueda o selecciona otra categoría.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(productos)}" class="products-grid">
+        <article class="product-card" th:each="prod : ${productos}">
+            <div class="product-img-wrap">
+                <img th:src="${prod.imagenUrl != null and !prod.imagenUrl.isBlank()} ? ${prod.imagenUrl} : 'https://placehold.co/400x300?text=ECommerce+Pro'"
+                     th:alt="${prod.nombre}">
+            </div>
+            <div class="product-body">
+                <span class="product-cat" th:text="${prod.categoria}">Categoría</span>
+                <h2 class="product-name" th:text="${prod.nombre}">Nombre</h2>
+                <p class="product-desc" th:text="${prod.descripcion}">Descripción</p>
+
+                <div class="product-meta">
+                    <span class="product-price"
+                          th:text="'S/ ' + ${#numbers.formatDecimal(prod.precio, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+                    <span class="stock-badge"
+                          th:classappend="${prod.stock == 0} ? ' stock-out' : (${prod.stockBajo} ? ' stock-low' : ' stock-ok')"
+                          th:text="${prod.stock == 0} ? 'Agotado' : 'Stock: ' + ${prod.stock}">Stock: 0</span>
+                </div>
+
+                <form sec:authorize="isAuthenticated()" th:action="@{/carrito/agregar}" method="post">
+                    <input type="hidden" name="idProducto" th:value="${prod.idProducto}">
+                    <input type="hidden" name="cantidad" value="1">
+                    <button type="submit" class="btn btn-pink btn-block" th:disabled="${prod.stock == 0}">
+                        <span th:text="${prod.stock == 0} ? 'Sin Stock' : 'Agregar al Carrito'">Agregar al Carrito</span>
+                    </button>
+                </form>
+
+                <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-pink btn-block">
+                    Inicia sesión para comprar
+                </a>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

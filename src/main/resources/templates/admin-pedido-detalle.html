@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Pedido - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+
+    <div class="card">
+        <div class="card-title">
+            <span th:text="'Detalle del Pedido #' + ${pedido.idPedido}">Detalle del Pedido</span>
+            <a th:href="@{/admin/pedidos}" class="btn btn-outline btn-sm">Volver a Pedidos</a>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+            <div>
+                <div class="info-row">
+                    <span class="info-label">Cliente</span>
+                    <span class="info-value" th:text="${pedido.cliente.nombre}">Nombre</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Correo Electrónico</span>
+                    <span class="info-value" th:text="${pedido.cliente.email}">email</span>
+                </div>
+            </div>
+            <div>
+                <div class="info-row">
+                    <span class="info-label">Fecha de Pedido</span>
+                    <span class="info-value" th:text="${pedido.fechaPedido}">Fecha</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Estado Actual</span>
+                    <span class="status-badge"
+                          th:classappend="' status-' + ${pedido.estado}"
+                          th:text="${pedido.estado}">CONFIRMADO</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="det : ${pedido.detalles}">
+                    <td th:text="${det.producto.nombre}">Producto</td>
+                    <td th:text="${det.producto.categoria}">Categoría</td>
+                    <td th:text="${det.cantidad}">1</td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(det.subtotal, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align:right; margin-top:18px; font-size:1.25rem; font-weight:800;">
+            Total del Pedido:
+            <span style="color:#4f46e5;"
+                  th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+        </div>
+    </div>
+</main>
+</body>
+</html>

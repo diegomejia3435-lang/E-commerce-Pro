@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Barra de navegación para Portal del Cliente / Público -->
+<nav th:fragment="navbar-cliente" class="navbar-client">
+    <div class="navbar-inner">
+        <a th:href="@{/catalogo}" class="brand-logo">ECommerce <span>Pro</span></a>
+
+        <div class="nav-links">
+            <a th:href="@{/catalogo}" class="nav-link">Catálogo</a>
+
+            <a sec:authorize="isAuthenticated()" th:href="@{/carrito}" class="nav-link">
+                Carrito
+                <span class="badge-count" th:if="${cantidadCarrito > 0}" th:text="${cantidadCarrito}">0</span>
+            </a>
+
+            <a sec:authorize="isAuthenticated()" th:href="@{/pedidos/mis-pedidos}" class="nav-link">Mis Pedidos</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/clientes/mi-perfil}" class="nav-link">Mi Cuenta</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/panel}" class="btn btn-indigo btn-sm">Panel Admin</a>
+
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-pink btn-sm">Iniciar Sesión</a>
+
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-outline btn-sm">Cerrar Sesión</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- Barra de navegación para Panel de Administración -->
+<nav th:fragment="navbar-admin" class="navbar-admin">
+    <div class="navbar-inner">
+        <a th:href="@{/admin/panel}" class="brand-logo">ECommerce Pro - Admin</a>
+
+        <div class="nav-links">
+            <a th:href="@{/admin/panel}" class="nav-link">Panel</a>
+            <a th:href="@{/admin/reportes}" class="nav-link">Reportes</a>
+            <a th:href="@{/catalogo}" class="nav-link">Ver Tienda</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-pink btn-sm">Salir</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- Pestañas internas del Panel de Administración -->
+<div th:fragment="admin-tabs(tabActiva)">
+    <div class="page-header">
+        <h1>Panel de Administración</h1>
+        <p>Gestiona productos, pedidos, clientes y reportes en tiempo real</p>
+    </div>
+    <div class="admin-tabs">
+        <a th:href="@{/admin/panel}"
+           th:classappend="${tabActiva == 'resumen'} ? ' active'"
+           class="admin-tab">Resumen</a>
+        <a th:href="@{/admin/productos}"
+           th:classappend="${tabActiva == 'productos'} ? ' active'"
+           class="admin-tab">Productos</a>
+        <a th:href="@{/admin/pedidos}"
+           th:classappend="${tabActiva == 'pedidos'} ? ' active'"
+           class="admin-tab">Pedidos</a>
+        <a th:href="@{/admin/clientes}"
+           th:classappend="${tabActiva == 'clientes'} ? ' active'"
+           class="admin-tab">Clientes</a>
+        <a th:href="@{/admin/reportes}"
+           th:classappend="${tabActiva == 'reportes'} ? ' active'"
+           class="admin-tab">Reportes</a>
+    </div>
+</div>
+
+<!-- Mensajes Flash globales -->
+<div th:fragment="flash-messages">
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${param.denegado}" class="alert alert-warning">
+        No tienes permisos suficientes para acceder a esa sección.
+    </div>
+</div>
+
+</body>
+</html>

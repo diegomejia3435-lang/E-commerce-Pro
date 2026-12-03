@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del Cliente - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+
+    <div style="margin-bottom: 16px;">
+        <a th:href="@{/admin/clientes}" class="btn btn-outline btn-sm">&larr; Volver al Listado de Clientes</a>
+    </div>
+
+    <div class="account-grid">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+            <section class="card">
+                <div class="card-title">Datos del Cliente</div>
+                <div class="info-row">
+                    <span class="info-label">Nombre Completo</span>
+                    <span class="info-value" th:text="${perfil.cliente.nombre}">Nombre</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" th:text="${perfil.cliente.email}">email</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Teléfono</span>
+                    <span class="info-value" th:text="${perfil.cliente.telefono ?: 'No registrado'}">999</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Fecha de Registro</span>
+                    <span class="info-value" th:text="${perfil.cliente.fechaRegistro}">2026-01-01</span>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">Preferencias Guardadas</div>
+                <div class="info-row">
+                    <span class="info-label">Idioma</span>
+                    <span class="info-value" th:text="${perfil.clienteInfo.idioma}">Español</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Método de Pago Preferido</span>
+                    <span class="info-value" th:text="${perfil.clienteInfo.metodoPago}">Tarjeta</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Notificaciones</span>
+                    <span class="info-value">
+                        <span th:if="${perfil.clienteInfo.notifEmail}" class="stock-badge stock-ok">Email</span>
+                        <span th:if="${perfil.clienteInfo.notifSms}" class="stock-badge stock-ok">SMS</span>
+                        <span th:if="${perfil.clienteInfo.notifPromociones}" class="stock-badge stock-ok">Promociones</span>
+                    </span>
+                </div>
+            </section>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+            <section class="card">
+                <div class="card-title">Historial de Pedidos</div>
+                <div th:if="${#lists.isEmpty(perfil.pedidos)}" class="empty-state">
+                    <p>Este cliente no tiene pedidos registrados.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(perfil.pedidos)}" class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ped : ${perfil.pedidos}">
+                            <td><a th:href="@{/admin/pedidos/{id}(id=${ped.idPedido})}" style="color:#4f46e5; font-weight:700;"
+                                   th:text="'#' + ${ped.idPedido}">#1</a></td>
+                            <td th:text="${ped.fechaPedido}">2026-01-01</td>
+                            <td>
+                                <span class="status-badge" th:classappend="' status-' + ${ped.estado}"
+                                      th:text="${ped.estado}">CONFIRMADO</span>
+                            </td>
+                            <td th:text="'S/ ' + ${#numbers.formatDecimal(ped.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-title">Comentarios del Cliente</div>
+                <div th:if="${#lists.isEmpty(perfil.comentarios)}" class="empty-state">
+                    <p>Sin comentarios registrados.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(perfil.comentarios)}">
+                    <div class="comment-item" th:each="com : ${perfil.comentarios}">
+                        <p th:text="${com.texto}">Comentario</p>
+                        <div class="comment-date" th:text="${#temporals.format(com.fecha, 'dd/MM/yyyy HH:mm')}">fecha</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

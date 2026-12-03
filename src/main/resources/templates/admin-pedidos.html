@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pedidos - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <section class="card">
+        <div class="card-title">Gestión de Pedidos</div>
+
+        <div th:if="${#lists.isEmpty(pedidos)}" class="empty-state">
+            <p>Aún no existen pedidos registrados en el sistema.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(pedidos)}" class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ped : ${pedidos}">
+                    <td><strong th:text="'#' + ${ped.idPedido}">#1</strong></td>
+                    <td>
+                        <span th:text="${ped.cliente.nombre}">Cliente</span><br>
+                        <small style="color:#6b7280;" th:text="${ped.cliente.email}">email</small>
+                    </td>
+                    <td th:text="${ped.fechaPedido}">2026-01-01</td>
+                    <td>
+                        <strong th:text="'S/ ' + ${#numbers.formatDecimal(ped.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</strong>
+                    </td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${ped.estado}"
+                              th:text="${ped.estado}">CONFIRMADO</span>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <a th:href="@{/admin/pedidos/{id}(id=${ped.idPedido})}" class="btn btn-green btn-sm">Ver Detalle</a>
+
+                            <form th:if="${ped.estado.name() != 'CANCELADO'}"
+                                  th:action="@{/admin/pedidos/{id}/estado(id=${ped.idPedido})}"
+                                  method="post" class="actions-inline">
+                                <select name="estado" class="form-control" style="width:auto; padding:5px 8px; font-size:0.82rem;">
+                                    <option th:each="est : ${estados}"
+                                            th:value="${est}"
+                                            th:text="${est}"
+                                            th:selected="${est == ped.estado}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-indigo btn-sm">Actualizar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

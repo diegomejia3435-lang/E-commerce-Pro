@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clientes - ECommerce Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments/navbar :: admin-tabs(${tabActiva})}"></div>
+    <div th:replace="~{fragments/navbar :: flash-messages}"></div>
+
+    <section class="card">
+        <div class="card-title">Gestión de Clientes</div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Fecha Registro</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cli : ${clientes}">
+                    <td th:text="${cli.idCliente}">1</td>
+                    <td><strong th:text="${cli.nombre}">Cliente</strong></td>
+                    <td th:text="${cli.email}">cliente@email.com</td>
+                    <td th:text="${cli.telefono ?: '-'}">999999999</td>
+                    <td th:text="${cli.fechaRegistro}">2026-01-01</td>
+                    <td>
+                        <div class="actions-inline">
+                            <a th:href="@{/admin/clientes/{id}(id=${cli.idCliente})}" class="btn btn-green btn-sm">Ver Info</a>
+                            <form th:action="@{/admin/clientes/eliminar/{id}(id=${cli.idCliente})}" method="post"
+                                  onsubmit="return confirm('¿Seguro que deseas eliminar este cliente?');">
+                                <button type="submit" class="btn btn-red btn-sm">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
